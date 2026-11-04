@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import PostSlider from "./PostSlider";
+import { User } from "lucide-react";
 
 interface SimpleArticle {
     id: string;
@@ -9,6 +9,10 @@ interface SimpleArticle {
     slug: string;
     readTime: number;
     publishedAt: string;
+    views?: number;
+    comments?: number;
+    bookmarks?: number;
+    author?: { name: string };
 }
 
 interface AuthorArticlesRowProps {
@@ -20,9 +24,16 @@ export default function AuthorArticlesRow({ authorName, articles }: AuthorArticl
     if (!articles.length) return null;
 
     const titleContent = (
-        <h3 className="text-lg font-black text-foreground uppercase tracking-widest opacity-80">
-            Bài viết cùng <span className="text-primary">{authorName}</span>
-        </h3>
+        <div className="flex items-center gap-2.5">
+            <div className="w-1 h-5 bg-primary rounded-full shrink-0" />
+            <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-muted-foreground" />
+                <h2 className="text-base sm:text-[17px] font-bold text-foreground tracking-tight">
+                    Bài viết cùng{" "}
+                    <span className="text-primary">{authorName}</span>
+                </h2>
+            </div>
+        </div>
     );
 
     return (

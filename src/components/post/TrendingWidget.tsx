@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { Flame, TrendingUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { PRESETS } from "@/lib/motion-presets";
 
 const TRENDING_POSTS = [
     {
         id: "1",
+        slug: "system-architecture-of-a-sports-betting-platform",
         title: "Lộ trình học Frontend 2024: Từ Zero đến Hero",
         author: "Hoàng Nguyễn",
         views: "15.4K",
@@ -16,6 +16,7 @@ const TRENDING_POSTS = [
     },
     {
         id: "2",
+        slug: "hieu-dung-ve-logging-trong-kubernetes",
         title: "10 tính năng mới cực hot của Next.js 15 bạn cần biết",
         author: "Sơn Tùng M-TP",
         views: "12.1K",
@@ -23,6 +24,7 @@ const TRENDING_POSTS = [
     },
     {
         id: "3",
+        slug: "backend-truyen-thong-vs-backend-co-ai",
         title: "Tại sao nên dùng Bun thay vì Node.js trong năm nay?",
         author: "Tech Master",
         views: "8.9K",
@@ -30,6 +32,7 @@ const TRENDING_POSTS = [
     },
     {
         id: "4",
+        slug: "hieu-dung-ve-logging-trong-kubernetes",
         title: "Hướng dẫn tối ưu SEO cho Single Page Application",
         author: "SEO Pro",
         views: "7.2K",
@@ -39,8 +42,8 @@ const TRENDING_POSTS = [
 
 export default function TrendingWidget() {
     return (
-        <div className="bg-card rounded-xl border border-border p-6">
-            <div className="flex items-center justify-between mb-8">
+        <div className="bg-card rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] p-5 shadow-none crisp-border">
+            <div className="flex items-center justify-between mb-6">
                 <h3 className="font-bold text-foreground flex items-center gap-2 text-[10px] uppercase tracking-widest opacity-70">
                     <Flame className="h-4 w-4 text-primary" />
                     Đang thịnh hành
@@ -48,7 +51,7 @@ export default function TrendingWidget() {
             </div>
 
             <motion.div
-                className="space-y-6"
+                className="space-y-5"
                 variants={PRESETS.staggerContainer}
                 initial="initial"
                 whileInView="animate"
@@ -64,13 +67,13 @@ export default function TrendingWidget() {
                         whileHover="hover"
                     >
                         <Link
-                                href={`/blog/post/${post.id}`}
-                            className="group flex gap-4 items-start relative"
+                            href={`/blog/post/${post.slug || post.id}`}
+                            className="group flex gap-3.5 items-start relative"
                         >
-                            <div className="relative">
-                                <div className="text-2xl font-bold text-muted-foreground/10 group-hover:text-primary transition-all duration-200">
+                            <div className="relative shrink-0 w-6 flex items-center justify-center">
+                                <span className="text-xl font-black text-slate-300 dark:text-slate-700 group-hover:text-primary transition-colors">
                                     {post.rank}
-                                </div>
+                                </span>
                             </div>
                             <div className="flex-1 min-w-0">
                                 <h4 className="text-[13.5px] font-semibold text-foreground leading-snug group-hover:text-primary transition-all duration-200 line-clamp-2 mb-1.5 tracking-tight">
@@ -90,9 +93,9 @@ export default function TrendingWidget() {
                 ))}
             </motion.div>
 
-            <Button variant="secondary" className="w-full mt-8 h-11 rounded-xl text-xs font-bold text-primary bg-secondary/50 dark:bg-secondary/30 hover:bg-primary/5 hover:text-primary border border-transparent hover:border-primary/20 transition-all uppercase tracking-widest">
+            <button className="w-full mt-5 h-9 rounded-xl text-xs font-bold text-primary bg-secondary/50 dark:bg-secondary/30 hover:bg-primary/5 hover:text-primary border border-[#E2E8F0] dark:border-[#1E293B] hover:border-primary/30 transition-colors uppercase tracking-widest cursor-pointer">
                 Khám phá thêm
-            </Button>
+            </button>
         </div>
     );
 }

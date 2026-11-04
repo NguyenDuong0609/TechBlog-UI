@@ -3,7 +3,7 @@
 import { useRef, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { Article } from "@/types/article";
-import { Clock, Eye } from "lucide-react";
+import { Clock, Eye, ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, useMotionValue, animate, PanInfo } from "framer-motion";
 
@@ -13,11 +13,15 @@ interface SimpleArticle {
     slug: string;
     readTime: number;
     publishedAt: string;
+    excerpt?: string;
+    tags?: string[];
     views?: number;
     comments?: number;
     bookmarks?: number;
     author?: {
         name: string;
+        avatar?: string;
+        username?: string;
     };
 }
 
@@ -26,11 +30,19 @@ interface ArticleCarouselProps {
     title?: string;
     titleContent?: React.ReactNode;
     viewAllLink?: string;
+    autoplayInterval?: number;
 }
 
 const STRIDE_GAP = 16;
+const DEFAULT_AUTOPLAY = 5000;
 
-export default function ArticleCarousel({ articles, title, titleContent, viewAllLink }: ArticleCarouselProps) {
+export default function ArticleCarousel({
+    articles,
+    title,
+    titleContent,
+    viewAllLink,
+    autoplayInterval = DEFAULT_AUTOPLAY,
+}: ArticleCarouselProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
     const [itemWidth, setItemWidth] = useState(0);
@@ -40,7 +52,6 @@ export default function ArticleCarousel({ articles, title, titleContent, viewAll
 
     const x = useMotionValue<number>(0);
 
-    // Calculate metrics
     const updateMetrics = useCallback(() => {
         if (!containerRef.current) return;
         const containerWidth = containerRef.current.offsetWidth;
@@ -64,66 +75,115 @@ export default function ArticleCarousel({ articles, title, titleContent, viewAll
     const maxIndex = Math.max(0, articles.length - visibleItems);
     const stride = itemWidth + STRIDE_GAP;
 
+    // Smooth slide animation
+    const slideTo = useCallback((index: number) => {
+        const clamped = Math.min(Math.max(index, 0), maxIndex);
+        setCurrentIndex(clamped);
+        animate(x, -clamped * stride, { duration: 0.4, ease: "easeInOut" });
+    }, [maxIndex, stride, x]);
+
     useEffect(() => {
         if (!isDragging && itemWidth > 0) {
-            const targetX = -currentIndex * stride;
-            animate(x, targetX, {
-                duration: 0.3,
-                ease: "circOut"
-            });
+            animate(x, -currentIndex * stride, { duration: 0.35, ease: "easeInOut" });
         }
     }, [currentIndex, isDragging, itemWidth, stride, x]);
 
+    // Autoplay
     useEffect(() => {
         if (isPaused || isDragging || articles.length <= visibleItems) return;
 
         const timer = setInterval(() => {
             setCurrentIndex((prev) => {
-                if (prev >= maxIndex) return 0;
-                return prev + 1;
+                const next = prev >= maxIndex ? 0 : prev + 1;
+                animate(x, -next * stride, { duration: 0.4, ease: "easeInOut" });
+                return next;
             });
-        }, 5000);
+        }, autoplayInterval);
 
         return () => clearInterval(timer);
-    }, [isPaused, isDragging, maxIndex, visibleItems, articles.length]);
+    }, [isPaused, isDragging, maxIndex, visibleItems, articles.length, autoplayInterval, stride, x]);
 
-    const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
         setIsDragging(false);
         const { offset, velocity } = info;
-        const swipe = Math.abs(offset.x) > 50 && Math.abs(velocity.x) > 500;
+        const swipe = Math.abs(offset.x) > 50 && Math.abs(velocity.x) > 300;
 
         if (swipe) {
             const direction = offset.x > 0 ? -1 : 1;
-            setCurrentIndex((prev) => Math.min(Math.max(prev + direction, 0), maxIndex));
+            slideTo(currentIndex + direction);
         } else {
-            const currentX = x.get();
-            const index = Math.round(-currentX / stride);
-            setCurrentIndex(Math.min(Math.max(index, 0), maxIndex));
+            const index = Math.round(-x.get() / stride);
+            slideTo(index);
         }
     };
 
     if (!articles.length) return null;
 
+    const canGoPrev = currentIndex > 0;
+    const canGoNext = currentIndex < maxIndex;
+
     return (
-        <div className="py-8 mt-4 border-t border-border/40 w-full overflow-hidden">
-            <div className="flex items-center justify-between mb-6 px-1">
-                {titleContent ? titleContent : (
-                    title && (
-                        <h3 className="text-xs font-black text-muted-foreground uppercase tracking-[0.2em] opacity-60">
-                            {title}
-                        </h3>
-                    )
-                )}
-                {viewAllLink && (
-                    <Link href={viewAllLink} className="text-xs font-black text-primary hover:text-primary/80 flex items-center gap-1 uppercase tracking-wider">
-                        Xem tất cả
-                    </Link>
-                )}
+        <section className="space-y-5">
+            {/* ── Section header with arrow nav ── */}
+            <div className="flex items-center justify-between px-0.5">
+                {/* Title */}
+                <div>
+                    {titleContent ?? (
+                        title && (
+                            <h2 className="text-base sm:text-[17px] font-bold text-foreground tracking-tight">
+                                {title}
+                            </h2>
+                        )
+                    )}
+                </div>
+
+                {/* Controls: prev/next + view all */}
+                <div className="flex items-center gap-2 shrink-0">
+                    {viewAllLink && (
+                        <Link
+                            href={viewAllLink}
+                            className="hidden sm:block text-[11px] font-bold text-primary hover:text-primary/70 uppercase tracking-wider transition-colors mr-1"
+                        >
+                            Tất cả
+                        </Link>
+                    )}
+
+                    {/* Prev button */}
+                    <button
+                        onClick={() => slideTo(currentIndex - 1)}
+                        disabled={!canGoPrev}
+                        aria-label="Bài trước"
+                        className={cn(
+                            "w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-150",
+                            canGoPrev
+                                ? "border-[#E2E8F0] dark:border-[#1E293B] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600"
+                                : "border-[#E2E8F0]/40 dark:border-[#1E293B]/40 text-slate-300 dark:text-slate-700 cursor-not-allowed"
+                        )}
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                    </button>
+
+                    {/* Next button */}
+                    <button
+                        onClick={() => slideTo(currentIndex + 1)}
+                        disabled={!canGoNext}
+                        aria-label="Bài tiếp"
+                        className={cn(
+                            "w-8 h-8 rounded-full border flex items-center justify-center transition-all duration-150",
+                            canGoNext
+                                ? "border-[#E2E8F0] dark:border-[#1E293B] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600"
+                                : "border-[#E2E8F0]/40 dark:border-[#1E293B]/40 text-slate-300 dark:text-slate-700 cursor-not-allowed"
+                        )}
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                    </button>
+                </div>
             </div>
 
+            {/* ── Carousel viewport ── */}
             <div
                 ref={containerRef}
-                className="relative w-full"
+                className="relative w-full overflow-hidden"
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
             >
@@ -131,89 +191,122 @@ export default function ArticleCarousel({ articles, title, titleContent, viewAll
                     className="flex touch-pan-y"
                     style={{ x, gap: STRIDE_GAP }}
                     drag="x"
-                    dragElastic={0.05}
-                    dragConstraints={{
-                        left: -maxIndex * stride,
-                        right: 0
-                    }}
+                    dragElastic={0.04}
+                    dragConstraints={{ left: -maxIndex * stride, right: 0 }}
                     onDragStart={() => setIsDragging(true)}
                     onDragEnd={handleDragEnd}
                     whileTap={{ cursor: "grabbing" }}
                 >
-                    {articles.map((article: SimpleArticle | Partial<Article>) => (
-                        <motion.div
-                            key={article.id}
-                            whileHover={{ y: -5 }}
-                            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                            className={cn(
-                                "flex-shrink-0 bg-card rounded-xl p-6 border border-border transition-all duration-300",
-                                "hover:border-primary/20",
-                                "flex flex-col justify-between h-[210px] cursor-grab active:cursor-grabbing"
-                            )}
-                            style={{ width: itemWidth }}
-                        >
-                            <Link
-                                href={`/blog/post/${article.slug}`}
-                                className="h-full flex flex-col justify-between"
-                                draggable={false}
-                                onClick={(e) => {
-                                    if (isDragging) e.preventDefault();
-                                }}
-                            >
-                                <div>
-                                    <h4 className="font-black text-foreground mb-3 text-base leading-snug line-clamp-2 hover:text-primary transition-colors tracking-tight" title={article.title}>
-                                        {article.title}
-                                    </h4>
-                                    <div className="text-xs font-bold text-muted-foreground truncate flex items-center gap-2">
-                                        <span className="text-primary/70">@</span>
-                                        {article.author?.name || "Tác giả"}
-                                        {article.publishedAt && (
-                                            <span className="text-muted-foreground/40 font-medium ml-auto">
-                                                {new Date(article.publishedAt).toLocaleDateString("vi-VN", { day: 'numeric', month: 'short' })}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
+                    {articles.map((article: SimpleArticle | Partial<Article>) => {
+                        const tag = article.tags?.[0] ? `#${article.tags[0]}` : '#Tech';
+                        const excerpt = article.excerpt || "Khám phá chi tiết các giải pháp, kỹ thuật và phân tích chuyên sâu trong bài viết này...";
+                        const authorName = article.author?.name || "Tác giả";
+                        const authorAvatar = article.author?.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${authorName}`;
+                        const formattedViews = article.views !== undefined
+                            ? (article.views >= 1000 ? `${(article.views / 1000).toFixed(1)}k` : `${article.views}`)
+                            : "2.4k";
+                        const formattedDate = article.publishedAt
+                            ? new Date(article.publishedAt).toLocaleDateString("vi-VN", {
+                                day: "numeric",
+                                month: "short",
+                            })
+                            : "Gần đây";
 
-                                <div className="flex items-center justify-between text-xs text-muted-foreground/80 pt-4 border-t border-border/20 mt-auto">
-                                    <div className="flex items-center gap-3">
-                                        {article.views !== undefined && (
-                                            <span className="flex items-center gap-1.5 font-bold" title="Lượt xem">
-                                                <Eye className="h-3.5 w-3.5 text-primary/50" /> {article.views}
+                        return (
+                            <motion.div
+                                key={article.id}
+                                whileHover={{ y: -4 }}
+                                transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                                className="flex-shrink-0 h-[260px]"
+                                style={{ width: itemWidth }}
+                            >
+                                <Link
+                                    href={`/blog/post/${article.slug}`}
+                                    className="h-full flex flex-col justify-between p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-all duration-300 hover:-translate-y-1 hover:border-blue-500 hover:shadow-md group"
+                                    draggable={false}
+                                    onClick={(e) => {
+                                        if (isDragging) e.preventDefault();
+                                    }}
+                                >
+                                    {/* ── Top: Category Tag & Date ── */}
+                                    <div>
+                                        <div className="flex items-center justify-between gap-2">
+                                            <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                                                {tag}
                                             </span>
-                                        )}
+                                            <span className="text-xs text-slate-400">
+                                                {formattedDate}
+                                            </span>
+                                        </div>
+
+                                        {/* ── Title ── */}
+                                        <h4
+                                            className="text-[15px] font-bold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug mt-2.5 mb-2"
+                                            title={article.title}
+                                        >
+                                            {article.title}
+                                        </h4>
+
+                                        {/* ── Excerpt / Teaser ── */}
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed mb-4">
+                                            {excerpt}
+                                        </p>
                                     </div>
-                                    <span className="flex items-center gap-1.5 ml-auto font-bold">
-                                        <Clock className="h-3.5 w-3.5 text-primary/40" />
-                                        {article.readTime}p
-                                    </span>
-                                </div>
-                            </Link>
-                        </motion.div>
-                    ))}
+
+                                    {/* ── Footer Row: Author & Metadata ── */}
+                                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between text-xs text-slate-500">
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                            <img
+                                                src={authorAvatar}
+                                                alt={authorName}
+                                                className="w-5 h-5 rounded-full object-cover shrink-0 border border-slate-200 dark:border-slate-700"
+                                            />
+                                            <span className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate max-w-[100px]">
+                                                {authorName}
+                                            </span>
+                                        </div>
+
+                                        <div className="flex items-center gap-2 shrink-0 text-slate-400 dark:text-slate-500">
+                                            <span className="flex items-center gap-1" title="Thời lượng đọc">
+                                                <Clock className="w-3 h-3 text-slate-400" />
+                                                {article.readTime || 5}p
+                                            </span>
+                                            <span>•</span>
+                                            <span className="flex items-center gap-1" title="Lượt xem">
+                                                <Eye className="w-3 h-3 text-slate-400" />
+                                                {formattedViews}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            </motion.div>
+                        );
+                    })}
                 </motion.div>
             </div>
 
+            {/* ── Dot indicators ── */}
             {maxIndex > 0 && (
-                <div className="flex justify-center gap-2 mt-8">
+                <div className="flex justify-center gap-1.5 pt-1">
                     {Array.from({ length: Math.ceil(articles.length / visibleItems) }).map((_, pageIndex) => {
                         const targetIndex = pageIndex * visibleItems;
                         const isActive = currentIndex >= targetIndex && currentIndex < targetIndex + visibleItems;
-
                         return (
                             <button
                                 key={pageIndex}
                                 className={cn(
-                                    "h-1.5 rounded-full transition-all duration-500",
-                                    isActive ? "bg-primary w-8" : "bg-primary/20 w-3 hover:bg-primary/40"
+                                    "h-1.5 rounded-full transition-all duration-300",
+                                    isActive
+                                        ? "bg-primary w-6"
+                                        : "bg-slate-200 dark:bg-slate-700 w-1.5 hover:bg-slate-300 dark:hover:bg-slate-600"
                                 )}
-                                onClick={() => setCurrentIndex(Math.min(targetIndex, maxIndex))}
-                                aria-label={`Go to slide group ${pageIndex + 1}`}
+                                onClick={() => slideTo(targetIndex)}
+                                aria-label={`Trang ${pageIndex + 1}`}
                             />
                         );
                     })}
                 </div>
             )}
-        </div>
+        </section>
     );
 }

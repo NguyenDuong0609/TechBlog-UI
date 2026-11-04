@@ -1,33 +1,38 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Clock, TrendingUp, Award, Flame } from "lucide-react";
+import { Zap, Flame, Star, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 const filterTabs = [
-    { id: "newest", label: "Mới nhất", icon: Clock },
-    { id: "trending", label: "Trending", icon: TrendingUp },
-    { id: "editors", label: "Editors' Choice", icon: Award },
-    { id: "hot", label: "Nổi bật", icon: Flame },
+    { id: "newest", label: "Mới nhất", icon: Zap },
+    { id: "trending", label: "Trending", icon: Flame },
+    { id: "editors", label: "Editors' Choice", icon: Star },
+    { id: "hot", label: "Nổi bật", icon: Crown },
 ];
 
 export default function CategoryFilters() {
+    const [activeTab, setActiveTab] = useState("newest");
+
     return (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
             {filterTabs.map((tab) => {
-                const isActive = tab.id === "newest"; // Mock active state
+                const isActive = activeTab === tab.id;
                 return (
                     <Button
                         key={tab.id}
-                        variant={isActive ? "default" : "secondary"}
+                        variant={isActive ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setActiveTab(tab.id)}
                         className={cn(
-                            "h-9 px-5 rounded-lg text-sm font-bold transition-all gap-2 hover:-translate-y-1",
+                            "h-9 px-4 rounded-lg text-[13px] font-semibold transition-all gap-2 whitespace-nowrap",
                             isActive
-                                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                                : "bg-secondary/50 dark:bg-secondary/30 text-neutral-500 dark:text-secondary-foreground hover:bg-secondary dark:hover:bg-secondary/50 hover:text-primary border-transparent"
+                                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary/95"
+                                : "text-neutral-500 dark:text-neutral-400 hover:bg-secondary/60 hover:text-foreground border-transparent"
                         )}
                     >
-                        <tab.icon className="h-4 w-4" />
+                        <tab.icon className="h-3.5 w-3.5" />
                         {tab.label}
                     </Button>
                 );

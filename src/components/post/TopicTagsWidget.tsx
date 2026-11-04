@@ -11,7 +11,7 @@ const TOPICS = [
 
 export default function TopicTagsWidget() {
     return (
-        <div className="bg-card rounded-xl border border-border p-6">
+        <div className="bg-card rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] p-5 shadow-none crisp-border">
             <h3 className="font-semibold text-foreground flex items-center gap-2 text-[10px] uppercase tracking-widest opacity-70 mb-6">
                 <Tag className="h-4 w-4 text-primary" />
                 Chủ đề phổ biến

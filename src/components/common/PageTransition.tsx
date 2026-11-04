@@ -15,6 +15,7 @@ export function PageTransition({ children }: PageTransitionProps) {
             initial="initial"
             animate="animate"
             exit="exit"
+            className="w-full"
         >
             {children}
         </motion.div>

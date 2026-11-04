@@ -20,19 +20,19 @@ export default function AuthorBox({ author }: AuthorBoxProps) {
     const [isFollowing, setIsFollowing] = useState(false);
 
     return (
-        <div className="bg-card rounded-xl border border-border p-6 sm:p-10 relative overflow-hidden group shadow-sm transition-all duration-300 hover:border-primary/10">
+        <div className="bg-card rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] p-6 sm:p-10 relative overflow-hidden group shadow-none crisp-border hover:border-primary/30 transition-colors">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/[0.03] rounded-full -mr-16 -mt-16 blur-2xl group-hover:bg-primary/[0.08] transition-all duration-700" />
 
             <div className="flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-start relative z-10">
                 <Link href={`/user/${author.username}`}>
                     <div className="relative">
-                        <Avatar className="h-20 w-20 sm:h-24 sm:w-24 border-2 border-border shadow-sm transition-all duration-500 group-hover:scale-105 group-hover:border-primary/20">
+                        <Avatar className="h-20 w-20 sm:h-24 sm:w-24 border-2 border-[#E2E8F0] dark:border-[#1E293B] shadow-sm transition-transform duration-300 group-hover:scale-105">
                             <AvatarImage src={author.avatar} alt={author.name} />
                             <AvatarFallback className="bg-primary/5 text-primary text-2xl sm:text-3xl font-black">
                                 {author.name.substring(0, 2)}
                             </AvatarFallback>
                         </Avatar>
-                        <div className="absolute -bottom-1 -right-1 bg-green-500 border-4 border-card h-6 w-6 sm:h-7 sm:w-7 rounded-full" />
+                        <div className="absolute -bottom-1 -right-1 bg-green-500 border-[3px] border-white dark:border-card h-5 w-5 sm:h-6 sm:w-6 rounded-full" />
                     </div>
                 </Link>
 
@@ -70,11 +70,11 @@ export default function AuthorBox({ author }: AuthorBoxProps) {
                     </p>
 
                     <div className="flex flex-wrap gap-2.5 sm:gap-3 justify-center sm:justify-start">
-                        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-foreground font-bold bg-secondary/50 dark:bg-secondary/30 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg border border-border/50">
+                        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-foreground font-bold bg-secondary/50 dark:bg-secondary/30 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E293B]">
                             <BookOpen className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary" />
                             <span>124 Bài viết</span>
                         </div>
-                        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-foreground font-bold bg-secondary/50 dark:bg-secondary/30 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg border border-border/50">
+                        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] text-foreground font-bold bg-secondary/50 dark:bg-secondary/30 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-lg border border-[#E2E8F0] dark:border-[#1E293B]">
                             <MessageSquare className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-primary" />
                             <span>89 Thảo luận</span>
                         </div>

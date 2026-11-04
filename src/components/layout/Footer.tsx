@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
     Facebook,
@@ -53,11 +54,23 @@ export default function Footer() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
                     {/* Brand Column */}
                     <div className="lg:col-span-2">
-                        <Link href="/blog" className="inline-flex items-center gap-3 mb-6">
-                            <div className="flex px-3 h-10 items-center justify-center rounded-lg bg-primary text-white font-bold text-xl uppercase tracking-tighter shadow-sm">
-                                ND
+                        <Link
+                            href="/"
+                            className="inline-flex items-center gap-2.5 mb-6 group focus:outline-none"
+                            aria-label="ND Tech - Trang chủ"
+                        >
+                            <div className="relative w-9 h-9 md:w-10 md:h-10 flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                                <Image
+                                    src="/nd_tech_monogram_logo.png"
+                                    alt="ND Tech Logo"
+                                    width={40}
+                                    height={40}
+                                    className="object-contain w-full h-full"
+                                />
                             </div>
-                            <span className="text-2xl font-bold tracking-tight">ND</span>
+                            <span className="text-xl font-extrabold tracking-tight text-white select-none">
+                                ND<span className="text-blue-500 font-bold ml-1">Tech</span>
+                            </span>
                         </Link>
                         <p className="text-neutral-400 text-sm leading-relaxed mb-8 max-w-sm">
                             Nền tảng chia sẻ kiến thức công nghệ hàng đầu Việt Nam. Nơi các developer cùng nhau học hỏi và phát triển mỗi ngày.
@@ -78,7 +91,7 @@ export default function Footer() {
 
                     {/* Links Columns */}
                     <div>
-                        <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-6">Về ND</h3>
+                        <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-6">Về ND Tech</h3>
                         <ul className="space-y-3">
                             {footerLinks.about.map((link) => (
                                 <li key={link.id}>
@@ -128,7 +141,7 @@ export default function Footer() {
                 <div className="mt-16 pt-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6">
                     <div className="flex flex-col md:flex-row items-center gap-4 md:gap-8">
                         <p className="text-[13px] text-neutral-500">
-                            © 2026 ND. All rights reserved.
+                            © 2026 ND Tech. All rights reserved.
                         </p>
                         <div className="flex items-center gap-6">
                             {footerLinks.legal.map((link) => (
@@ -139,7 +152,7 @@ export default function Footer() {
                         </div>
                     </div>
                     <div className="flex items-center gap-2 text-[12px] text-neutral-500">
-                        Phát triển với <Heart className="h-3.5 w-3.5 text-red-500 fill-red-500 mx-1" /> bởi ND Team
+                        Phát triển với <Heart className="h-3.5 w-3.5 text-red-500 fill-red-500 mx-1" /> bởi ND Tech Team
                     </div>
                 </div>
             </div>

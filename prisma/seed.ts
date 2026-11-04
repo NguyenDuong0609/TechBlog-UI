@@ -135,16 +135,109 @@ Kubernetes Service là thành phần thiết yếu để xây dựng hệ thốn
     {
         title: 'K8s Basic: Kubernetes Deployments',
         slug: 'k8s-basic-deployments',
-        excerpt: 'Cách quản lý ứng dụng một cách khai báo (declarative) với Deployment trong K8s.',
+        excerpt: 'Nắm vững cơ chế quản lý vòng đời ứng dụng khai báo, Rolling Updates không downtime và chiến lược Rollback trong Kubernetes.',
         content: `
 # K8s Basic: Kubernetes Deployments
 
-Deployment cung cấp khả năng cập nhật khai báo cho Pods và ReplicaSets.
+Trong hệ sinh thái Kubernetes, **Deployment** là một đối tượng cấp cao (controller) quản lý các bản sao (ReplicaSet) của Pods một cách khai báo (declarative). Deployment giúp lập trình viên và DevOps dễ dàng triển khai, nâng cấp ứng dụng mà không gây downtime, cũng như rollback tức thì khi phát sinh sự cố.
 
-## Tính năng chính
-- **Cập nhật không downtime**: Sử dụng Rolling Updates.
-- **Rollback**: Quay lại phiên bản cũ nếu có lỗi.
-- **Scaling**: Thay đổi số lượng Pods một cách dễ dàng.
+## 1. Kubernetes Deployment là gì?
+
+Thay vì tạo các Pods đơn lẻ hoặc quản lý trực tiếp ReplicaSet, bạn định nghĩa một trạng thái mong muốn (desired state) trong file cấu hình Deployment. Bộ điều khiển (Deployment Controller) sẽ liên tục theo dõi và đưa trạng thái thực tế (actual state) về đúng trạng thái mong muốn.
+
+### Các ưu điểm vượt trội
+- **Tự động phục hồi (Self-healing)**: Nếu một Pod bị crash hoặc Node bị lỗi, Deployment sẽ tự động tạo Pod mới trên Node khác.
+- **Zero-downtime Rollout**: Cập nhật phiên bản container mới theo từng đợt mà không làm gián đoạn người dùng.
+- **Rollback linh hoạt**: Dễ dàng quay về bất kỳ bản phát hành (revision) ổn định nào trước đó.
+- **Scaling đơn giản**: Tăng giảm số lượng replicas chỉ bằng một dòng lệnh hoặc cấu hình khai báo.
+
+## 2. Cấu trúc Manifest YAML của Deployment
+
+Dưới đây là một ví dụ chuẩn về file manifest định nghĩa Deployment cho ứng dụng web Nginx với cấu hình hạn mức tài nguyên đầy đủ:
+
+\`\`\`yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.25.3
+        ports:
+        - containerPort: 80
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+\`\`\`
+
+### Giải thích các trường cấu hình quan trọng
+- \`spec.replicas\`: Số lượng Pods cần duy trì (ở ví dụ trên là 3).
+- \`spec.selector\`: Xác định nhãn mà Deployment sử dụng để theo dõi và quản lý đúng tập hợp Pods tương ứng.
+- \`spec.template\`: Khuôn mẫu Pod sẽ được sinh ra mỗi khi scale hoặc cập nhật phiên bản ứng dụng.
+
+## 3. Chiến lược Cập nhật (Deployment Strategies)
+
+Kubernetes hỗ trợ hai chiến lược cập nhật chính được chỉ định trong tham số \`spec.strategy.type\`:
+
+### Chiến lược RollingUpdate (Mặc định)
+Kubernetes sẽ lần lượt hạ một số Pod cũ và đồng thời tạo các Pod mới. Người dùng hoàn toàn không gặp lỗi gián đoạn dịch vụ.
+- \`maxSurge\`: Số lượng Pod tối đa được tạo vượt quá mức \`replicas\` định sẵn trong quá trình cập nhật (ví dụ: \`25%\`).
+- \`maxUnavailable\`: Số lượng Pod tối đa được phép không khả dụng trong khi cập nhật (ví dụ: \`25%\`).
+
+### Chiến lược Recreate
+Kubernetes sẽ chấm dứt toàn bộ các Pods của phiên bản cũ trước khi bắt đầu khởi tạo phiên bản mới. Chiến lược này gây downtime ngắn nhưng cần thiết cho các ứng dụng không cho phép hai phiên bản schema cơ sở dữ liệu cùng chạy song song.
+
+## 4. Quản lý Vòng đời & Lệnh Rollback thực chiến
+
+Để theo dõi quá trình rollout và rollback phiên bản, chúng ta sử dụng các câu lệnh \`kubectl\` tiêu chuẩn:
+
+\`\`\`bash
+# Kiểm tra tiến trình cập nhật
+kubectl rollout status deployment/nginx-deployment
+
+# Xem lịch sử các bản phát hành (revisions)
+kubectl rollout history deployment/nginx-deployment
+
+# Quay lại phiên bản ngay trước đó khi ứng dụng gặp sự cố
+kubectl rollout undo deployment/nginx-deployment
+
+# Quay lại một revision cụ thể trong lịch sử
+kubectl rollout undo deployment/nginx-deployment --to-revision=2
+\`\`\`
+
+## 5. Mở rộng ứng dụng (Scaling) & Tối ưu hóa
+
+Bạn có thể scale thủ công số lượng replica bằng câu lệnh:
+
+\`\`\`bash
+kubectl scale deployment/nginx-deployment --replicas=5
+\`\`\`
+
+Hoặc cấu hình tự động mở rộng theo nhu cầu (Horizontal Pod Autoscaler - HPA) dựa trên mức tiêu thụ CPU hoặc RAM:
+
+\`\`\`bash
+kubectl autoscale deployment/nginx-deployment --min=3 --max=10 --cpu-percent=80
+\`\`\`
+
+## Tổng kết
+
+Deployment là thành phần cốt lõi và không thể thiếu đối với bất kỳ hệ thống microservices nào chạy trên Kubernetes. Bằng cách nắm vững cơ chế RollingUpdate, chiến lược rollback và các tham số tối ưu tài nguyên, bạn có thể tự tin vận hành các hệ thống Cloud Native chịu tải cao với tiêu chuẩn Zero-downtime.
         `,
         readTime: 8,
         views: 2800,
