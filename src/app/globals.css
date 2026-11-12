@@ -1,5 +1,9 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
+
+/* Loai tru scripts/data de tranh Tailwind sinh CSS loi tu Markdown content */
+@source not "../../scripts/**";
+@source not "../../../prisma/data/**";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -439,3 +443,13 @@
 .techblog-theme .dark .crisp-border {
   border-color: #1E293B;
 }
+
+/* Ẩn scrollbar xấu xí nhưng vẫn cho phép cuộn khi cần */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+

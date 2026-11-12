@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0F172A"/>
+      <stop offset="100%" style="stop-color:#1A2744"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#10B981"/>
+      <stop offset="100%" style="stop-color:#059669"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#3B82F6"/>
+      <stop offset="100%" style="stop-color:#2563EB"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#F97316"/>
+      <stop offset="100%" style="stop-color:#EA580C"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#8B5CF6"/>
+      <stop offset="100%" style="stop-color:#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1E293B"/>
+      <stop offset="100%" style="stop-color:#0F172A"/>
+    </linearGradient>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L0,8 L8,4 z" fill="#10B981"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L0,8 L8,4 z" fill="#3B82F6"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L0,8 L8,4 z" fill="#F97316"/>
+    </marker>
+    <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L0,8 L8,4 z" fill="#8B5CF6"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="450" fill="url(#bg)"/>
+
+  <!-- Subtle grid -->
+  <g opacity="0.04" stroke="#94A3B8" stroke-width="1">
+    <line x1="0" y1="75" x2="800" y2="75"/>
+    <line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="225" x2="800" y2="225"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="375" x2="800" y2="375"/>
+    <line x1="100" y1="0" x2="100" y2="450"/>
+    <line x1="200" y1="0" x2="200" y2="450"/>
+    <line x1="300" y1="0" x2="300" y2="450"/>
+    <line x1="400" y1="0" x2="400" y2="450"/>
+    <line x1="500" y1="0" x2="500" y2="450"/>
+    <line x1="600" y1="0" x2="600" y2="450"/>
+    <line x1="700" y1="0" x2="700" y2="450"/>
+  </g>
+
+  <!-- Top bar -->
+  <rect x="20" y="14" width="760" height="38" rx="8" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <circle cx="40" cy="33" r="5" fill="#EF4444"/>
+  <circle cx="58" cy="33" r="5" fill="#F59E0B"/>
+  <circle cx="76" cy="33" r="5" fill="#10B981"/>
+  <text x="102" y="38" font-family="monospace" font-size="12" fill="#64748B">GitOps Pipeline · gitlab.com/nd-tech/infra</text>
+  <rect x="580" y="22" width="110" height="22" rx="4" fill="#10B98115" stroke="#10B98140"/>
+  <circle cx="594" cy="33" r="4" fill="#10B981"><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></circle>
+  <text x="602" y="37" font-family="monospace" font-size="10" fill="#10B981">PIPELINE LIVE</text>
+  <rect x="698" y="22" width="72" height="22" rx="4" fill="#8B5CF620" stroke="#8B5CF640"/>
+  <text x="734" y="37" font-family="monospace" font-size="10" fill="#8B5CF6" text-anchor="middle">ArgoCD</text>
+
+  <!-- Pipeline title -->
+  <text x="30" y="80" font-family="monospace" font-size="11" fill="#64748B">PIPELINE: main → production · Run #247 · triggered by push · 2m 14s ago</text>
+  <rect x="660" y="68" width="110" height="22" rx="11" fill="#10B981"/>
+  <text x="715" y="83" font-family="monospace" font-size="10" fill="#fff" font-weight="bold" text-anchor="middle">✓ DEPLOYED</text>
+
+  <!-- Stage 1: Git Push -->
+  <rect x="20" y="98" width="130" height="130" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <rect x="20" y="98" width="130" height="6" rx="3" fill="url(#green)"/>
+  <text x="85" y="124" font-family="monospace" font-size="10" fill="#10B981" text-anchor="middle">① SOURCE</text>
+  <!-- Git icon -->
+  <rect x="61" y="132" width="48" height="48" rx="8" fill="#F9731620" stroke="#F9731640"/>
+  <text x="85" y="161" font-family="monospace" font-size="20" fill="#F97316" text-anchor="middle">⌥</text>
+  <text x="85" y="175" font-family="monospace" font-size="9" fill="#CBD5E1" text-anchor="middle">GitLab</text>
+  <text x="85" y="204" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">feature/k8s-upgrade</text>
+  <text x="85" y="218" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">Merge Request #89</text>
+
+  <!-- Arrow 1→2 -->
+  <line x1="152" y1="163" x2="184" y2="163" stroke="#10B981" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="168" y="157" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">push</text>
+
+  <!-- Stage 2: CI -->
+  <rect x="186" y="98" width="130" height="130" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <rect x="186" y="98" width="130" height="6" rx="3" fill="url(#blue)"/>
+  <text x="251" y="124" font-family="monospace" font-size="10" fill="#3B82F6" text-anchor="middle">② CI BUILD</text>
+  <rect x="200" y="132" width="104" height="20" rx="4" fill="#10B98120" stroke="#10B98140"/>
+  <text x="252" y="146" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">✓ lint &amp; fmt · 8s</text>
+  <rect x="200" y="158" width="104" height="20" rx="4" fill="#10B98120" stroke="#10B98140"/>
+  <text x="252" y="172" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">✓ unit tests · 24s</text>
+  <rect x="200" y="184" width="104" height="20" rx="4" fill="#10B98120" stroke="#10B98140"/>
+  <text x="252" y="198" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">✓ build image · 42s</text>
+  <text x="251" y="220" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">GitLab CI · Docker</text>
+
+  <!-- Arrow 2→3 -->
+  <line x1="318" y1="163" x2="350" y2="163" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="334" y="157" font-family="monospace" font-size="8" fill="#3B82F6" text-anchor="middle">push</text>
+
+  <!-- Stage 3: Registry -->
+  <rect x="352" y="98" width="130" height="130" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <rect x="352" y="98" width="130" height="6" rx="3" fill="url(#orange)"/>
+  <text x="417" y="124" font-family="monospace" font-size="10" fill="#F97316" text-anchor="middle">③ REGISTRY</text>
+  <rect x="373" y="132" width="88" height="68" rx="8" fill="#F9731610" stroke="#F9731640"/>
+  <text x="417" y="155" font-family="monospace" font-size="18" fill="#F97316" text-anchor="middle">🐳</text>
+  <text x="417" y="174" font-family="monospace" font-size="9" fill="#CBD5E1" text-anchor="middle">nd-tech/app</text>
+  <text x="417" y="188" font-family="monospace" font-size="9" fill="#F97316" text-anchor="middle">:sha-a1b2c3d</text>
+  <text x="417" y="204" font-family="monospace" font-size="9" fill="#CBD5E1" text-anchor="middle">Registry · 128MB</text>
+  <text x="417" y="218" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">GitLab Registry</text>
+
+  <!-- Arrow 3→4 -->
+  <line x1="484" y1="163" x2="516" y2="163" stroke="#F97316" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <text x="500" y="157" font-family="monospace" font-size="8" fill="#F97316" text-anchor="middle">sync</text>
+
+  <!-- Stage 4: ArgoCD -->
+  <rect x="518" y="98" width="130" height="130" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <rect x="518" y="98" width="130" height="6" rx="3" fill="url(#purple)"/>
+  <text x="583" y="124" font-family="monospace" font-size="10" fill="#8B5CF6" text-anchor="middle">④ ARGOCD</text>
+  <rect x="533" y="132" width="100" height="52" rx="8" fill="#8B5CF610" stroke="#8B5CF640"/>
+  <text x="583" y="152" font-family="monospace" font-size="14" fill="#8B5CF6" text-anchor="middle">⟳ Argo</text>
+  <text x="583" y="168" font-family="monospace" font-size="9" fill="#CBD5E1" text-anchor="middle">GitOps Sync</text>
+  <text x="583" y="181" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">Healthy ✓</text>
+  <rect x="533" y="192" width="48" height="20" rx="4" fill="#10B98120" stroke="#10B98140"/>
+  <text x="557" y="206" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">Synced</text>
+  <rect x="585" y="192" width="48" height="20" rx="4" fill="#3B82F620" stroke="#3B82F640"/>
+  <text x="609" y="206" font-family="monospace" font-size="8" fill="#3B82F6" text-anchor="middle">Watch</text>
+  <text x="583" y="218" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">ArgoCD v2.9</text>
+
+  <!-- Arrow 4→5 -->
+  <line x1="650" y1="163" x2="682" y2="163" stroke="#8B5CF6" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <text x="666" y="157" font-family="monospace" font-size="8" fill="#8B5CF6" text-anchor="middle">deploy</text>
+
+  <!-- Stage 5: K8s -->
+  <rect x="684" y="98" width="96" height="130" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <rect x="684" y="98" width="96" height="6" rx="3" fill="url(#green)"/>
+  <text x="732" y="124" font-family="monospace" font-size="10" fill="#10B981" text-anchor="middle">⑤ K8S</text>
+  <circle cx="732" cy="155" r="22" fill="#10B98115" stroke="#10B98140"/>
+  <text x="732" y="160" font-family="monospace" font-size="12" fill="#10B981" text-anchor="middle">K8s</text>
+  <text x="732" y="192" font-family="monospace" font-size="9" fill="#CBD5E1" text-anchor="middle">3 pods</text>
+  <text x="732" y="204" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">Running ✓</text>
+  <text x="732" y="218" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">Kubeadm</text>
+
+  <!-- Bottom panels -->
+  <!-- Terminal log -->
+  <rect x="20" y="244" width="370" height="192" rx="10" fill="#0D1117" stroke="#334155" stroke-width="1"/>
+  <rect x="20" y="244" width="370" height="30" rx="10" fill="#1E293B"/>
+  <rect x="20" y="264" width="370" height="10" fill="#1E293B"/>
+  <circle cx="38" cy="259" r="5" fill="#EF4444"/>
+  <circle cx="54" cy="259" r="5" fill="#F59E0B"/>
+  <circle cx="70" cy="259" r="5" fill="#10B981"/>
+  <text x="93" y="263" font-family="monospace" font-size="10" fill="#64748B">argocd-server · deployment log</text>
+  <text x="30" y="295" font-family="monospace" font-size="10" fill="#64748B">$</text>
+  <text x="42" y="295" font-family="monospace" font-size="10" fill="#10B981">argocd app sync nd-tech-prod</text>
+  <text x="30" y="312" font-family="monospace" font-size="10" fill="#64748B">→</text>
+  <text x="42" y="312" font-family="monospace" font-size="10" fill="#CBD5E1">TIMESTAMP   GROUP  KIND        NAMESPACE  NAME     STATUS    HEALTH</text>
+  <text x="30" y="328" font-family="monospace" font-size="10" fill="#64748B">→</text>
+  <text x="42" y="328" font-family="monospace" font-size="10" fill="#CBD5E1">09:14:02    apps   Deployment  prod       backend  <tspan fill="#10B981">Synced</tspan>    <tspan fill="#10B981">Healthy</tspan></text>
+  <text x="30" y="344" font-family="monospace" font-size="10" fill="#64748B">→</text>
+  <text x="42" y="344" font-family="monospace" font-size="10" fill="#CBD5E1">09:14:08    apps   Service     prod       svc      <tspan fill="#10B981">Synced</tspan>    <tspan fill="#10B981">Healthy</tspan></text>
+  <text x="30" y="360" font-family="monospace" font-size="10" fill="#64748B">→</text>
+  <text x="42" y="360" font-family="monospace" font-size="10" fill="#CBD5E1">09:14:11           Ingress     prod       ingress  <tspan fill="#10B981">Synced</tspan>    <tspan fill="#10B981">Healthy</tspan></text>
+  <text x="30" y="376" font-family="monospace" font-size="10" fill="#64748B">→</text>
+  <text x="42" y="376" font-family="monospace" font-size="10" fill="#10B981">Application 'nd-tech-prod' sync succeeded ✓</text>
+  <text x="30" y="392" font-family="monospace" font-size="10" fill="#64748B">$</text>
+  <text x="42" y="392" font-family="monospace" font-size="10" fill="#3B82F6">kubectl rollout status deploy/backend -n prod</text>
+  <text x="30" y="408" font-family="monospace" font-size="10" fill="#64748B">→</text>
+  <text x="42" y="408" font-family="monospace" font-size="10" fill="#10B981">deployment "backend" successfully rolled out ✓</text>
+  <text x="42" y="425" font-family="monospace" font-size="10" fill="#475569">▌</text>
+
+  <!-- Right metrics -->
+  <rect x="400" y="244" width="380" height="90" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="416" y="268" font-family="monospace" font-size="10" fill="#64748B">PIPELINE METRICS · RUN #247</text>
+  <!-- Metric items -->
+  <rect x="410" y="276" width="80" height="48" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="450" y="295" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">TOTAL TIME</text>
+  <text x="450" y="314" font-family="monospace" font-size="16" fill="#10B981" text-anchor="middle" font-weight="bold">2m14s</text>
+  <rect x="498" y="276" width="80" height="48" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="538" y="295" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">COVERAGE</text>
+  <text x="538" y="314" font-family="monospace" font-size="16" fill="#3B82F6" text-anchor="middle" font-weight="bold">94%</text>
+  <rect x="586" y="276" width="80" height="48" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="626" y="295" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">SUCCESS</text>
+  <text x="626" y="314" font-family="monospace" font-size="16" fill="#8B5CF6" text-anchor="middle" font-weight="bold">247/247</text>
+  <rect x="674" y="276" width="94" height="48" rx="6" fill="#0F172A" stroke="#334155"/>
+  <text x="721" y="295" font-family="monospace" font-size="9" fill="#64748B" text-anchor="middle">DEPLOY FREQ</text>
+  <text x="721" y="314" font-family="monospace" font-size="16" fill="#F97316" text-anchor="middle" font-weight="bold">12/day</text>
+
+  <!-- Infra map -->
+  <rect x="400" y="344" width="380" height="92" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1"/>
+  <text x="416" y="366" font-family="monospace" font-size="10" fill="#64748B">KUBERNETES CLUSTER · k8s-ap-southeast-1</text>
+  <!-- Pod icons -->
+  <rect x="410" y="374" width="60" height="52" rx="6" fill="#10B98112" stroke="#10B98140"/>
+  <text x="440" y="393" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">backend</text>
+  <text x="440" y="405" font-family="monospace" font-size="8" fill="#64748B" text-anchor="middle">3 pods</text>
+  <text x="440" y="417" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">● Running</text>
+  <rect x="478" y="374" width="60" height="52" rx="6" fill="#3B82F612" stroke="#3B82F640"/>
+  <text x="508" y="393" font-family="monospace" font-size="9" fill="#3B82F6" text-anchor="middle">frontend</text>
+  <text x="508" y="405" font-family="monospace" font-size="8" fill="#64748B" text-anchor="middle">2 pods</text>
+  <text x="508" y="417" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">● Running</text>
+  <rect x="546" y="374" width="60" height="52" rx="6" fill="#F9731612" stroke="#F9731640"/>
+  <text x="576" y="393" font-family="monospace" font-size="9" fill="#F97316" text-anchor="middle">ingress</text>
+  <text x="576" y="405" font-family="monospace" font-size="8" fill="#64748B" text-anchor="middle">HA proxy</text>
+  <text x="576" y="417" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">● Active</text>
+  <rect x="614" y="374" width="60" height="52" rx="6" fill="#8B5CF612" stroke="#8B5CF640"/>
+  <text x="644" y="393" font-family="monospace" font-size="9" fill="#8B5CF6" text-anchor="middle">argo-cd</text>
+  <text x="644" y="405" font-family="monospace" font-size="8" fill="#64748B" text-anchor="middle">1 pod</text>
+  <text x="644" y="417" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">● Healthy</text>
+  <rect x="682" y="374" width="88" height="52" rx="6" fill="#10B98112" stroke="#10B98140"/>
+  <text x="726" y="389" font-family="monospace" font-size="9" fill="#10B981" text-anchor="middle">CLUSTER</text>
+  <text x="726" y="402" font-family="monospace" font-size="9" fill="#CBD5E1" text-anchor="middle">99.99%</text>
+  <text x="726" y="415" font-family="monospace" font-size="8" fill="#10B981" text-anchor="middle">uptime ✓</text>
+</svg>
+

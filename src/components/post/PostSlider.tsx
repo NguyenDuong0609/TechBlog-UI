@@ -45,7 +45,8 @@ export default function ArticleCarousel({
 }: ArticleCarouselProps) {
     const containerRef = useRef<HTMLDivElement>(null);
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [itemWidth, setItemWidth] = useState(0);
+    // Start with a safe SSR-friendly default width (300px) to prevent 0px collapse
+    const [itemWidth, setItemWidth] = useState(300);
     const [visibleItems, setVisibleItems] = useState(1);
     const [isDragging, setIsDragging] = useState(false);
     const [isPaused, setIsPaused] = useState(false);
@@ -55,6 +56,7 @@ export default function ArticleCarousel({
     const updateMetrics = useCallback(() => {
         if (!containerRef.current) return;
         const containerWidth = containerRef.current.offsetWidth;
+        if (containerWidth === 0) return; // Guard: skip 0-width frames
 
         let items = 1;
         if (window.matchMedia("(min-width: 1024px)").matches) items = 4;
@@ -62,7 +64,7 @@ export default function ArticleCarousel({
         else if (window.matchMedia("(min-width: 640px)").matches) items = 2;
 
         setVisibleItems(items);
-        const width = (containerWidth - (items - 1) * STRIDE_GAP) / items;
+        const width = Math.max(280, (containerWidth - (items - 1) * STRIDE_GAP) / items);
         setItemWidth(width);
     }, []);
 
@@ -217,8 +219,14 @@ export default function ArticleCarousel({
                                 key={article.id}
                                 whileHover={{ y: -4 }}
                                 transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                                // flex-shrink-0 + explicit minWidth/maxWidth prevent card collapse
                                 className="flex-shrink-0 h-[260px]"
-                                style={{ width: itemWidth }}
+                                style={{
+                                    width: itemWidth > 0 ? itemWidth : undefined,
+                                    minWidth: 280,
+                                    maxWidth: 400,
+                                    flex: itemWidth > 0 ? undefined : "0 0 300px",
+                                }}
                             >
                                 <Link
                                     href={`/blog/post/${article.slug}`}

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useUIStore } from "@/store/ui-store";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
-import { List, ChevronRight, Heart, Bookmark, Share2, ArrowUp, Check } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 interface TOCItem {
     id: string;
@@ -18,14 +18,10 @@ interface TOCProps {
     likes?: number;
 }
 
-export default function TableOfContents({ items: propItems, likes = 128 }: TOCProps) {
+export default function TableOfContents({ items: propItems }: TOCProps) {
     const [items, setItems] = useState<TOCItem[]>(propItems || []);
     const [isReady, setIsReady] = useState(!!propItems);
     const [readingProgress, setReadingProgress] = useState(0);
-    const [isLiked, setIsLiked] = useState(false);
-    const [likeCount, setLikeCount] = useState(likes);
-    const [isBookmarked, setIsBookmarked] = useState(false);
-    const [copied, setCopied] = useState(false);
     const { tocActiveId, setTocActiveId } = useUIStore();
     const observer = useRef<IntersectionObserver | null>(null);
 
@@ -94,32 +90,6 @@ export default function TableOfContents({ items: propItems, likes = 128 }: TOCPr
         return () => observer.current?.disconnect();
     }, [items, setTocActiveId]);
 
-    const handleLike = () => {
-        if (isLiked) {
-            setIsLiked(false);
-            setLikeCount((prev) => prev - 1);
-        } else {
-            setIsLiked(true);
-            setLikeCount((prev) => prev + 1);
-        }
-    };
-
-    const handleCopy = async () => {
-        try {
-            await navigator.clipboard.writeText(window.location.href);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        } catch {
-            // Fallback
-            setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
-        }
-    };
-
-    const scrollToTop = () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
     if (items.length === 0 && isReady) return null;
 
     if (!isReady || items.length === 0) {
@@ -163,7 +133,7 @@ export default function TableOfContents({ items: propItems, likes = 128 }: TOCPr
             </div>
 
             {/* Heading Tree (TOC List) */}
-            <div className="relative max-h-[calc(100vh-340px)] overflow-y-auto custom-scrollbar pr-1 mb-4 space-y-1">
+            <div className="relative overflow-y-auto no-scrollbar space-y-1" style={{ maxHeight: 'calc(100vh - 340px)' }}>
                 <ul className="space-y-1">
                     {items.map((item) => {
                         const isActive = tocActiveId === item.id;
@@ -216,71 +186,6 @@ export default function TableOfContents({ items: propItems, likes = 128 }: TOCPr
                         );
                     })}
                 </ul>
-            </div>
-
-            {/* Quick Action Bar (Đáy khối mục lục) */}
-            <div className="pt-3.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-                {/* Like Button */}
-                <button
-                    type="button"
-                    onClick={handleLike}
-                    className={cn(
-                        "h-8 px-2.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-all",
-                        isLiked
-                            ? "bg-rose-50 border-rose-200 text-rose-600 dark:bg-rose-950/40 dark:border-rose-900/60 dark:text-rose-400"
-                            : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-rose-600 hover:border-rose-300"
-                    )}
-                    aria-label="Thích bài viết"
-                    title="Thích bài viết"
-                >
-                    <Heart className={cn("h-3.5 w-3.5", isLiked && "fill-current")} />
-                    <span>{likeCount}</span>
-                </button>
-
-                <div className="flex items-center gap-1.5">
-                    {/* Bookmark Button */}
-                    <button
-                        type="button"
-                        onClick={() => setIsBookmarked(!isBookmarked)}
-                        className={cn(
-                            "w-8 h-8 rounded-full border flex items-center justify-center transition-all",
-                            isBookmarked
-                                ? "bg-blue-50 border-blue-200 text-blue-600 dark:bg-blue-950/40 dark:border-blue-900/60 dark:text-blue-400"
-                                : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:border-blue-300"
-                        )}
-                        aria-label="Lưu bài viết"
-                        title="Lưu bài viết"
-                    >
-                        <Bookmark className={cn("h-3.5 w-3.5", isBookmarked && "fill-current")} />
-                    </button>
-
-                    {/* Copy Link Button */}
-                    <button
-                        type="button"
-                        onClick={handleCopy}
-                        className={cn(
-                            "w-8 h-8 rounded-full border flex items-center justify-center transition-all",
-                            copied
-                                ? "bg-emerald-50 border-emerald-200 text-emerald-600 dark:bg-emerald-950/40 dark:border-emerald-900/60 dark:text-emerald-400"
-                                : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:border-blue-300"
-                        )}
-                        aria-label="Chia sẻ / Sao chép liên kết"
-                        title={copied ? "Đã sao chép!" : "Sao chép liên kết"}
-                    >
-                        {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Share2 className="h-3.5 w-3.5" />}
-                    </button>
-
-                    {/* Scroll to top */}
-                    <button
-                        type="button"
-                        onClick={scrollToTop}
-                        className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:border-blue-300 transition-all"
-                        aria-label="Lên đầu trang"
-                        title="Lên đầu trang"
-                    >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                </div>
             </div>
         </div>
     );

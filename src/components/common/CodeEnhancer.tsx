@@ -57,9 +57,13 @@ export default function CodeBlockEnhancer() {
                 if (!pre || pre.dataset.enhanced === "true") return;
 
                 // TRÁNH LỒNG NHAU: Bỏ qua tuyệt đối nếu khối code đã có component bọc sẵn hoặc đã được format
+                // This guards against code blocks already rendered by post.service.ts (marked renderer)
                 if (
+                    pre.dataset.enhanced === "true" ||
                     pre.closest("[data-code-block]") ||
                     pre.closest(".not-prose") ||
+                    pre.parentElement?.classList.contains("not-prose") ||
+                    pre.parentElement?.hasAttribute("data-code-block") ||
                     pre.parentElement?.querySelector(".copy-code-btn") ||
                     pre.parentElement?.closest("[data-code-block]") ||
                     pre.previousElementSibling?.querySelector?.(".copy-code-btn")

@@ -11,7 +11,7 @@ import { Zap, Flame, Star, Crown, Loader2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { PageTransition } from "@/components/common/PageTransition";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
 const filterTabs = [
     { id: "newest", label: "Mới nhất", icon: Zap },
@@ -20,9 +20,48 @@ const filterTabs = [
     { id: "hot", label: "Nổi bật", icon: Crown },
 ];
 
+const POSTS_PER_PAGE = 10;
+
 export default function HomePageClient() {
     const { data: posts, isLoading, error } = usePosts();
     const [activeTab, setActiveTab] = useState("newest");
+    const [currentPage, setCurrentPage] = useState(1);
+
+    // Lọc và sắp xếp theo tab
+    const sortedPosts = useMemo(() => {
+        if (!posts) return [];
+        const items = [...posts];
+
+        switch (activeTab) {
+            case "trending":
+                return items.sort((a, b) => (b.views || 0) - (a.views || 0));
+            case "editors":
+                return items.sort((a, b) => (b.bookmarks || 0) - (a.bookmarks || 0));
+            case "hot":
+                return items.sort((a, b) => ((b.views || 0) + (b.comments || 0) * 5) - ((a.views || 0) + (a.comments || 0) * 5));
+            case "newest":
+            default:
+                return items.sort((a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime());
+        }
+    }, [posts, activeTab]);
+
+    // Phân trang 10 bài / trang
+    const totalPages = Math.max(1, Math.ceil(sortedPosts.length / POSTS_PER_PAGE));
+    const paginatedPosts = useMemo(() => {
+        const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
+        return sortedPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
+    }, [sortedPosts, currentPage]);
+
+    const handleTabChange = (tabId: string) => {
+        setActiveTab(tabId);
+        setCurrentPage(1); // Reset về trang 1 khi đổi tab
+    };
+
+    const handlePageChange = (page: number) => {
+        setCurrentPage(page);
+        // Cuộn mượt lên đầu danh sách bài viết
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    };
 
     if (error) {
         return (
@@ -66,7 +105,7 @@ export default function HomePageClient() {
                                                     key={tab.id}
                                                     variant={isActive ? "default" : "ghost"}
                                                     size="sm"
-                                                    onClick={() => setActiveTab(tab.id)}
+                                                    onClick={() => handleTabChange(tab.id)}
                                                     className={cn(
                                                         "h-9 px-4 rounded-lg text-[13px] font-semibold transition-all gap-2 whitespace-nowrap",
                                                         isActive
@@ -104,16 +143,26 @@ export default function HomePageClient() {
                                                 </div>
                                             </div>
                                         ))
-                                    ) : (
-                                        posts?.map((article) => (
+                                    ) : paginatedPosts.length > 0 ? (
+                                        paginatedPosts.map((article) => (
                                             <ArticleCard key={article.id} article={article} hideThumbnail={true} />
                                         ))
+                                    ) : (
+                                        <div className="p-12 text-center text-muted-foreground bg-card rounded-xl border border-[#E2E8F0] dark:border-[#1E293B]">
+                                            Không có bài viết nào.
+                                        </div>
                                     )}
 
                                     {/* Pagination */}
-                                    <div className="pt-6 sm:pt-8 border-t border-[#E2E8F0] dark:border-[#1E293B] mt-10">
-                                        <Pagination currentPage={1} totalPages={10} />
-                                    </div>
+                                    {totalPages > 1 && (
+                                        <div className="pt-6 sm:pt-8 border-t border-[#E2E8F0] dark:border-[#1E293B] mt-10">
+                                            <Pagination
+                                                currentPage={currentPage}
+                                                totalPages={totalPages}
+                                                onPageChange={handlePageChange}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             </div>
 

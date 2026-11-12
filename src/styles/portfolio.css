@@ -21,14 +21,14 @@
   --md-primary-fixed: #ffdbcf;
   --md-surface-dim: #dbdad7;
   --md-on-surface: #1b1c1a;
-  --md-surface: #fbf9f6;
+  --md-surface: #F8FAFC;
   --md-on-tertiary-fixed: #161c28;
   --md-inverse-surface: #30312f;
   --md-surface-container: #efeeeb;
   --md-secondary: #565e72;
   --md-on-secondary-container: #5b6478;
   --md-tertiary: #565c6a;
-  --md-background: #fbf9f6;
+  --md-background: #F8FAFC;
   --md-secondary-fixed: #dae2fa;
   --md-inverse-on-surface: #f2f0ed;
   --md-surface-tint: #ab3600;
@@ -64,10 +64,11 @@
   --md-primary-fixed: #5c1900;
   --md-surface-dim: #141312;
   --md-on-surface: #e6e2de;
-  --md-surface: #141312;
+  --md-surface: #0B0F17;
   --md-on-tertiary-fixed: #dde2f4;
   --md-inverse-surface: #1a1918;
   --md-surface-container: #262422;
+  --md-background: #0B0F17;
   --md-secondary: #c0c6db;
   --md-on-secondary-container: #dae2fa;
   --md-tertiary: #c1c6d7;
@@ -122,13 +123,6 @@ html:has(.portfolio-theme)::-webkit-scrollbar,
   display: none;
 }
 
-.portfolio-theme .rounded-lg {
-  border-radius: 2rem;
-}
-
-.portfolio-theme .rounded-xl {
-  border-radius: 3rem;
-}
 
 .portfolio-theme .mask-hero {
   -webkit-mask-image: url('/hero/shape-1.svg');

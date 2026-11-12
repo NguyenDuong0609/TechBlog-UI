@@ -33,7 +33,7 @@ export default function StickyActionBar({ likes = 0, comments = 0 }: StickyActio
     return (
         <div
             className={cn(
-                "fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 transition-all duration-300 pointer-events-none",
+                "fixed bottom-8 left-1/2 transform -translate-x-1/2 z-40 transition-all duration-300 pointer-events-none xl:hidden",
                 isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
             )}
         >

@@ -10,6 +10,7 @@ import ScrollProgress from "@/components/common/ProgressBar";
 import StickyActionBar from "@/components/common/StickyActions";
 import ArticleEnhancer from "@/components/common/ContinueReading";
 import ArticleNavigation from "@/components/post/PostNavigation";
+import FloatingActions from "@/components/blog/FloatingActions";
 import CodeBlockEnhancer from "@/components/common/CodeEnhancer";
 import { PageTransition } from "@/components/common/PageTransition";
 import Tag from "@/components/common/Tag";
@@ -227,12 +228,17 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
                         {/* END ZONE A */}
 
                         {/* ═══════════════════════════════════════════════
-                            ZONE B: 2-COLUMN (Article Content + Sticky Sidebar)
-                            Container flex với items-start
+                            ZONE B: 3-COLUMN LAYOUT
+                            Cột 1: Sticky Action Dock (Bên trái)
+                            Cột 2: Nội dung bài viết chính (Ở giữa)
+                            Cột 3: Sidebar Series & Mục lục (Bên phải)
                         ═══════════════════════════════════════════════ */}
-                        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start relative w-full py-8 sm:py-10">
+                        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start relative w-full py-8 sm:py-10">
 
-                            {/* ── Cột trái: Nội dung bài viết ── */}
+                            {/* ── Cột 1: Sticky Floating Action Dock (Bên trái, xl:flex) ── */}
+                            <FloatingActions post={post} />
+
+                            {/* ── Cột 2: Nội dung bài viết chính ── */}
                             <article className="flex-1 w-full min-w-0 min-h-[calc(100vh-120px)]">
 
                                 {/* Mobile-only collapsible TOC */}
@@ -305,49 +311,8 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
                                     dangerouslySetInnerHTML={{ __html: post.content || "" }}
                                 />
 
-                                {/* ── Interaction Bar ── */}
-                                <div className="flex items-center justify-between bg-white dark:bg-slate-900 rounded-xl px-5 sm:px-7 py-3.5 mt-10 border border-[#E2E8F0] dark:border-[#1E293B] shadow-none crisp-border">
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => setIsLiked(!isLiked)}
-                                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold text-sm transition-colors ${
-                                                isLiked
-                                                    ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-                                                    : "text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
-                                            }`}
-                                        >
-                                            <ThumbsUp className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
-                                            <span>{isLiked ? post.bookmarks + 1 : post.bookmarks}</span>
-                                        </button>
-
-                                        <button className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 px-3 py-1.5 rounded-lg font-bold text-sm transition-colors">
-                                            <MessageCircle className="w-4 h-4" />
-                                            <span>{post.comments}</span>
-                                        </button>
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => setIsBookmarked(!isBookmarked)}
-                                            className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-bold text-sm transition-colors ${
-                                                isBookmarked
-                                                    ? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-                                                    : "text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30"
-                                            }`}
-                                            aria-label="Lưu bài viết"
-                                        >
-                                            <Bookmark className={`w-4 h-4 ${isBookmarked ? "fill-primary" : ""}`} />
-                                            <span className="hidden sm:inline text-xs font-semibold">Lưu</span>
-                                        </button>
-                                        <button className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 px-3 py-1.5 rounded-lg font-bold text-sm transition-colors">
-                                            <Share2 className="w-4 h-4" />
-                                            <span className="hidden sm:inline text-xs font-semibold">Chia sẻ</span>
-                                        </button>
-                                    </div>
-                                </div>
-
                                 {/* ── Article Navigation ── */}
-                                <div className="mt-5">
+                                <div className="mt-8">
                                     <ArticleNavigation
                                         prev={prevPost}
                                         next={nextPost}
@@ -355,9 +320,12 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
                                 </div>
                             </article>
 
-                            {/* ── Cột phải: Sidebar neo sticky (w-full lg:w-[360px] sticky top-20 self-start) ── */}
-                            <aside className="hidden lg:block w-full lg:w-[360px] shrink-0 sticky top-20 self-start">
-                                <div className="flex flex-col gap-6 w-full">
+                            {/* ── Cột phải: Sidebar neo sticky ── */}
+                            <aside
+                                className="hidden lg:block w-[320px] xl:w-[350px] shrink-0 sticky top-20 self-start h-fit z-10"
+                                style={{ position: 'sticky', top: '80px' }}
+                            >
+                                <div className="flex flex-col gap-6 w-full max-h-[calc(100vh-6rem)] overflow-y-auto pr-1 no-scrollbar">
                                     {/* Series bài viết (nếu có) */}
                                     {post.series && (
                                         <SeriesSidebar
@@ -366,10 +334,9 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
                                         />
                                     )}
 
-                                    {/* Mục lục bài viết (TOC) + Quick Action Bar */}
+                                    {/* Mục lục bài viết (TOC) */}
                                     <TableOfContents
                                         items={post.tableOfContents}
-                                        likes={post.bookmarks}
                                     />
                                 </div>
                             </aside>
@@ -380,7 +347,7 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
                     {/* ═══════════════════════════════════════════════
                         ZONE C: FOOTER — Author Box + Related Grids
                     ═══════════════════════════════════════════════ */}
-                    <div className="border-t border-[#E2E8F0] dark:border-[#1E293B] mt-4">
+                    <div id="comments-section" className="border-t border-[#E2E8F0] dark:border-[#1E293B] mt-4">
                         <div className="container mx-auto px-4 sm:px-6 max-w-[1400px] py-12 sm:py-16 space-y-14">
                             <AuthorBox author={post.author} />
                             <RelatedArticlesRow articles={categoryQuery.data || []} />
