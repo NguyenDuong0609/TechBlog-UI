@@ -36,12 +36,7 @@ Dự án này là một Technical Blog Project, được xây dựng bằng các
     npx prisma db push
     ```
 
-4.  **Nạp dữ liệu mẫu (Seed):**
-    ```bash
-    npm run seed
-    ```
-
-5.  **Khởi chạy môi trường phát triển:**
+4.  **Khởi chạy môi trường phát triển:**
     ```bash
     npm run dev
     ```
