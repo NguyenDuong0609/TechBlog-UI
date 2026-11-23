@@ -2,6 +2,13 @@
 
 Dự án này là một Technical Blog Project, được xây dựng bằng các công nghệ web hiện đại (Next.js 16, TailwindCSS, shadcn/ui, Motion) nhằm lưu trữ kiến thức công nghệ, kỹ thuật và các sản phẩm đã xây dựng.
 
+Ứng dụng gồm hai khu vực trong cùng một dự án:
+
+- **Portfolio** tại `/`: giới thiệu cá nhân, kỹ năng, dịch vụ, dự án và thông tin liên hệ.
+- **Technical Blog** tại `/blog`: danh sách bài viết, chuyên mục và các series kỹ thuật.
+
+Xem [Hướng dẫn sử dụng website](docs/USER_GUIDE.md) để biết cách khám phá các trang và lưu ý về những chức năng đang ở chế độ demo.
+
 ## 📦 Tech Stack
 
 - **Framework**: Next.js 16
@@ -14,7 +21,7 @@ Dự án này là một Technical Blog Project, được xây dựng bằng các
 
 ## 📋 Yêu cầu hệ thống
 
-- Node.js 16+ hoặc 18+
+- Node.js 20.9 trở lên (theo yêu cầu của Next.js 16)
 - npm hoặc yarn
 - Docker (tùy chọn, nếu chạy bằng Docker)
 
@@ -28,12 +35,16 @@ Dự án này là một Technical Blog Project, được xây dựng bằng các
     ```
 
 2.  **Cấu hình biến môi trường:**
-    Tạo file `.env` từ `.env.example` (nếu có) và cấu hình các thông số cần thiết (ví dụ: `DATABASE_URL`).
+    Sao chép `.env.example` thành `.env`. Dự án dùng SQLite; giá trị `DATABASE_URL` mẫu trỏ đến `prisma/dev.db`.
 
 3.  **Thiết lập cơ sở dữ liệu:**
     Dự án sử dụng SQLite. Chạy lệnh sau để đẩy schema vào database và tạo file `dev.db`:
     ```bash
     npx prisma db push
+    ```
+    Để nạp dữ liệu bài viết và series mẫu, chạy thêm:
+    ```bash
+    npm run seed
     ```
 
 4.  **Khởi chạy môi trường phát triển:**
@@ -41,6 +52,8 @@ Dự án này là một Technical Blog Project, được xây dựng bằng các
     npm run dev
     ```
     Mở trình duyệt tại địa chỉ [http://localhost:3000](http://localhost:3000).
+
+Portfolio nằm ở `/`, còn Blog nằm ở `/blog`.
 
 ### Cách 2: Chạy bằng Docker
 
