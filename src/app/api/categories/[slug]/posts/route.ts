@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { postService } from '@/services/post.service';
+import { fetchNestPostsByCategory } from '@/lib/nestjs-posts';
 
 interface Props {
     params: Promise<{ slug: string }>;
@@ -8,7 +8,7 @@ interface Props {
 export async function GET(request: Request, props: Props) {
     const params = await props.params;
     try {
-        const posts = await postService.getPostsByCategory(params.slug);
+        const posts = await fetchNestPostsByCategory(params.slug);
         return NextResponse.json(posts);
     } catch (error) {
         console.error('[API_CATEGORY_POSTS_GET]', error);

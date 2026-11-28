@@ -3,7 +3,7 @@ import Footer from "@/components/layout/Footer";
 import PostCard from "@/components/post/PostCard";
 import Sidebar from "@/components/layout/Sidebar";
 import Pagination from "@/components/common/Pagination";
-import { mockArticles, trendingTags } from "@/data/mock-articles";
+import { fetchNestPopularTags, fetchNestPostsByTag } from "@/lib/nestjs-posts";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Tag, ChevronLeft, Hash } from "lucide-react";
@@ -25,15 +25,11 @@ export default async function TagPage({ params }: PageProps) {
     const { tag } = await params;
     const tagName = formatTagName(tag);
 
-    // Filter articles by tag (case insensitive)
-    const filteredArticles = mockArticles.filter(article =>
-        article.tags.some(t =>
-            t.toLowerCase().replace(/\s+/g, "-") === tag.toLowerCase()
-        )
-    );
-
-    // If no exact match, show all articles as fallback
-    const articles = filteredArticles.length > 0 ? filteredArticles : mockArticles;
+    const [articles, popularTags] = await Promise.all([
+        fetchNestPostsByTag(tag),
+        fetchNestPopularTags(5),
+    ]);
+    const relatedTags = popularTags.map((t) => ({ name: t.name, slug: t.slug }));
 
     return (
         <div className="min-h-screen flex flex-col bg-background">
@@ -86,13 +82,13 @@ export default async function TagPage({ params }: PageProps) {
                                     {/* Related Tags */}
                                     <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mt-8 pt-6 sm:pt-8 border-t border-[#E2E8F0] dark:border-[#1E293B] relative z-10">
                                         <span className="text-[10px] sm:text-xs font-bold text-neutral-400 uppercase tracking-widest mr-1 sm:mr-2">Tags liên quan:</span>
-                                        {trendingTags.slice(0, 5).map((relatedTag) => (
-                                            <Link key={relatedTag} href={`/blog/tag/${relatedTag.toLowerCase().replace(/\s+/g, "-")}`}>
+                                        {relatedTags.map((relatedTag) => (
+                                            <Link key={relatedTag.slug} href={`/blog/tag/${relatedTag.slug}`}>
                                                 <Badge
                                                     variant="secondary"
                                                     className="bg-secondary/50 dark:bg-secondary/30 hover:bg-primary/10 text-neutral-600 dark:text-secondary-foreground hover:text-primary border-transparent cursor-pointer transition-all h-7 sm:h-8 px-2.5 sm:px-3 rounded-lg text-[10px] sm:text-xs font-bold"
                                                 >
-                                                    #{relatedTag}
+                                                    #{relatedTag.name}
                                                 </Badge>
                                             </Link>
                                         ))}

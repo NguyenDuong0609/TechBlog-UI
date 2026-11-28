@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { postService } from '@/services/post.service';
+import { fetchNestPostBySlug } from '@/lib/nestjs-posts';
 
 interface Props {
     params: Promise<{ slug: string }>;
@@ -8,7 +8,7 @@ interface Props {
 export async function GET(request: Request, props: Props) {
     const params = await props.params;
     try {
-        const post = await postService.getPostBySlug(params.slug);
+        const post = await fetchNestPostBySlug(params.slug);
         if (!post) {
             return NextResponse.json({ error: 'Post not found' }, { status: 404 });
         }

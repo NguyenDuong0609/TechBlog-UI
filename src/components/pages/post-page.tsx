@@ -12,6 +12,8 @@ import ArticleEnhancer from "@/components/common/ContinueReading";
 import ArticleNavigation from "@/components/post/PostNavigation";
 import FloatingActions from "@/components/blog/FloatingActions";
 import CodeBlockEnhancer from "@/components/common/CodeEnhancer";
+import TipTapCodeCopy from "@/components/common/TipTapCodeCopy";
+import { Article } from "@/types/article";
 import { PageTransition } from "@/components/common/PageTransition";
 import Tag from "@/components/common/Tag";
 import AuthorBox from "@/components/post/AuthorBox";
@@ -29,19 +31,20 @@ import {
     ChevronDown,
     List,
 } from "lucide-react";
-import { usePost, useCategoryPosts, useAuthorPosts } from "@/hooks/use-data";
+import { usePost, usePosts, useCategoryPosts, useAuthorPosts } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeSlug } from "@/lib/slug";
-import { mockArticles } from "@/data/mock-articles";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
 interface PostPageClientProps {
     slug: string;
+    initialArticle?: Article | null;
 }
 
-export default function PostPageClient({ slug }: PostPageClientProps) {
-    const { data: article, isLoading } = usePost(slug);
+export default function PostPageClient({ slug, initialArticle }: PostPageClientProps) {
+    const { data: fetchedArticle, isLoading } = usePost(initialArticle ? "" : slug);
+    const article = initialArticle ?? fetchedArticle;
     const [isFollowing, setIsFollowing] = useState(false);
     const [isLiked, setIsLiked] = useState(false);
     const [isBookmarked, setIsBookmarked] = useState(false);
@@ -50,6 +53,7 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
     // Hooks must be at top level
     const categorySlug = article?.tags?.[0] ? normalizeSlug(article.tags[0]) : '';
     const categoryQuery = useCategoryPosts(categorySlug);
+    const allPostsQuery = usePosts();
     const authorQuery = useAuthorPosts(article?.author?.username || '');
 
     if (isLoading) {
@@ -107,15 +111,15 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
     // Calculate dynamic adjacent posts for navigation
     const allPosts = (categoryQuery.data && categoryQuery.data.length > 1)
         ? categoryQuery.data
-        : mockArticles;
+        : (allPostsQuery.data ?? []);
 
     const currentIndex = allPosts.findIndex(p => p.slug === post.slug || p.id === post.id);
     const prevPost = currentIndex > 0
         ? { title: allPosts[currentIndex - 1].title, slug: allPosts[currentIndex - 1].slug }
-        : { title: "Tổng quan về Container & Docker trong Cloud Native", slug: "hieu-dung-ve-logging-trong-kubernetes" };
+        : undefined;
     const nextPost = (currentIndex >= 0 && currentIndex < allPosts.length - 1)
         ? { title: allPosts[currentIndex + 1].title, slug: allPosts[currentIndex + 1].slug }
-        : { title: "K8s Basic: Kubernetes Deployments & Chiến lược Zero-downtime Rollout", slug: "backend-truyen-thong-vs-backend-co-ai" };
+        : undefined;
 
     return (
         <div className="min-h-screen bg-background font-sans selection:bg-primary/10 selection:text-primary">
@@ -360,6 +364,7 @@ export default function PostPageClient({ slug }: PostPageClientProps) {
             <Footer />
             <ScrollProgress />
             <CodeBlockEnhancer />
+            <TipTapCodeCopy />
             <StickyActionBar likes={post.bookmarks} comments={post.comments} />
             <ArticleEnhancer slug={post.slug} />
         </div>

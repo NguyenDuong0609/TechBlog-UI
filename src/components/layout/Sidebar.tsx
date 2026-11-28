@@ -2,62 +2,21 @@
 
 import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { topAuthors } from "@/data/mock-articles";
-import { normalizeSlug } from "@/lib/slug";
+import { useSidebarData } from "@/hooks/use-data";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Zap, BarChart2, Users, Mail, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-const TRENDING_ARTICLES = [
-    {
-        id: "1",
-        slug: "system-architecture-of-a-sports-betting-platform",
-        title: "Lộ trình học Frontend 2024: Từ Zero đến Hero",
-        author: "Hoàng Nguyễn",
-        views: "15.4K",
-        rank: "01",
-    },
-    {
-        id: "2",
-        slug: "hieu-dung-ve-logging-trong-kubernetes",
-        title: "10 tính năng mới cực hot của Next.js 15 bạn cần biết",
-        author: "Sơn Tùng M-TP",
-        views: "12.1K",
-        rank: "02",
-    },
-    {
-        id: "3",
-        slug: "backend-truyen-thong-vs-backend-co-ai",
-        title: "Tại sao nên dùng Bun thay vì Node.js trong năm nay?",
-        author: "Tech Master",
-        views: "8.9K",
-        rank: "03",
-    },
-    {
-        id: "4",
-        slug: "k8s-basic-deployments",
-        title: "Hướng dẫn tối ưu SEO cho Single Page Application",
-        author: "SEO Pro",
-        views: "7.2K",
-        rank: "04",
-    },
-];
-
-const TRENDING_TOPICS = [
-    { name: "JavaScript", count: 24 },
-    { name: "Kubernetes", count: 18 },
-    { name: "React", count: 15 },
-    { name: "DevOps", count: 14 },
-    { name: "Next.js", count: 12 },
-    { name: "TypeScript", count: 11 },
-    { name: "Docker", count: 9 },
-    { name: "AI", count: 8 },
-];
-
 export default function Sidebar() {
+    const { data: sidebarData, isLoading } = useSidebarData();
     const [email, setEmail] = useState("");
     const [subscribed, setSubscribed] = useState(false);
     const [following, setFollowing] = useState<Record<string, boolean>>({});
+
+    const trendingArticles = sidebarData?.trendingArticles ?? [];
+    const trendingTopics = sidebarData?.trendingTopics ?? [];
+    const topAuthors = sidebarData?.topAuthors ?? [];
 
     const handleSubscribe = (e: React.FormEvent) => {
         e.preventDefault();
@@ -83,34 +42,48 @@ export default function Sidebar() {
                 </h3>
 
                 <div className="space-y-3">
-                    {TRENDING_ARTICLES.map((article) => (
-                        <div
-                            key={article.id}
-                            className="border-b border-slate-100 dark:border-slate-800/60 pb-3 last:border-0 last:pb-0"
-                        >
-                            <Link
-                                href={`/blog/post/${article.slug}`}
-                                className="group flex items-start gap-3"
-                            >
-                                <span className="text-lg font-black text-slate-300 dark:text-slate-700 group-hover:text-blue-600 transition-colors w-7 shrink-0 pt-0.5 select-none">
-                                    {article.rank}
-                                </span>
-                                <div className="flex-1 min-w-0">
-                                    <h4 className="line-clamp-2 text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
-                                        {article.title}
-                                    </h4>
-                                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-1">
-                                        <span className="truncate max-w-[110px]">{article.author}</span>
-                                        <span className="opacity-40">•</span>
-                                        <span className="flex items-center gap-1 shrink-0">
-                                            <Eye className="h-3 w-3" />
-                                            {article.views} lượt xem
-                                        </span>
-                                    </div>
+                    {isLoading ? (
+                        Array.from({ length: 4 }).map((_, i) => (
+                            <div key={i} className="flex items-start gap-3 pb-3">
+                                <Skeleton className="h-6 w-7 shrink-0" />
+                                <div className="flex-1 space-y-1.5">
+                                    <Skeleton className="h-4 w-full" />
+                                    <Skeleton className="h-3 w-2/3" />
                                 </div>
-                            </Link>
-                        </div>
-                    ))}
+                            </div>
+                        ))
+                    ) : trendingArticles.length > 0 ? (
+                        trendingArticles.map((article) => (
+                            <div
+                                key={article.id}
+                                className="border-b border-slate-100 dark:border-slate-800/60 pb-3 last:border-0 last:pb-0"
+                            >
+                                <Link
+                                    href={`/blog/post/${article.slug}`}
+                                    className="group flex items-start gap-3"
+                                >
+                                    <span className="text-lg font-black text-slate-300 dark:text-slate-700 group-hover:text-blue-600 transition-colors w-7 shrink-0 pt-0.5 select-none">
+                                        {article.rank}
+                                    </span>
+                                    <div className="flex-1 min-w-0">
+                                        <h4 className="line-clamp-2 text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors leading-snug">
+                                            {article.title}
+                                        </h4>
+                                        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-1">
+                                            <span className="truncate max-w-[110px]">{article.author}</span>
+                                            <span className="opacity-40">•</span>
+                                            <span className="flex items-center gap-1 shrink-0">
+                                                <Eye className="h-3 w-3" />
+                                                {article.views} lượt xem
+                                            </span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Chưa có bài viết thịnh hành.</p>
+                    )}
                 </div>
 
                 <Link
@@ -130,16 +103,24 @@ export default function Sidebar() {
                 </h3>
 
                 <div className="flex flex-wrap gap-2">
-                    {TRENDING_TOPICS.map((topic) => (
-                        <Link
-                            key={topic.name}
-                            href={`/blog/tag/${normalizeSlug(topic.name)}`}
-                            className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200/60 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center gap-1.5"
-                        >
-                            <span>#{topic.name}</span>
-                            <span className="text-[11px] opacity-60">({topic.count})</span>
-                        </Link>
-                    ))}
+                    {isLoading ? (
+                        Array.from({ length: 6 }).map((_, i) => (
+                            <Skeleton key={i} className="h-7 w-20 rounded-lg" />
+                        ))
+                    ) : trendingTopics.length > 0 ? (
+                        trendingTopics.map((topic) => (
+                            <Link
+                                key={topic.slug}
+                                href={`/blog/tag/${topic.slug}`}
+                                className="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800/60 hover:bg-blue-50 dark:hover:bg-blue-900/30 text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 border border-slate-200/60 dark:border-slate-800 hover:border-blue-200 dark:hover:border-blue-800 transition-all flex items-center gap-1.5"
+                            >
+                                <span>#{topic.name}</span>
+                                <span className="text-[11px] opacity-60">({topic.count})</span>
+                            </Link>
+                        ))
+                    ) : (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Chưa có chủ đề nào.</p>
+                    )}
                 </div>
             </div>
 
@@ -152,7 +133,21 @@ export default function Sidebar() {
                 </h3>
 
                 <div className="space-y-3">
-                    {topAuthors.slice(0, 4).map((author, index) => {
+                    {isLoading ? (
+                        Array.from({ length: 3 }).map((_, i) => (
+                            <div key={i} className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                    <Skeleton className="w-9 h-9 rounded-full" />
+                                    <div className="space-y-1">
+                                        <Skeleton className="h-3.5 w-24" />
+                                        <Skeleton className="h-3 w-16" />
+                                    </div>
+                                </div>
+                                <Skeleton className="h-6 w-16 rounded-lg" />
+                            </div>
+                        ))
+                    ) : topAuthors.length > 0 ? (
+                        topAuthors.slice(0, 4).map((author, index) => {
                         const isFollowing = !!following[author.username];
                         return (
                             <div
@@ -209,7 +204,10 @@ export default function Sidebar() {
                                 </button>
                             </div>
                         );
-                    })}
+                    })
+                    ) : (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Chưa có tác giả nào.</p>
+                    )}
                 </div>
             </div>
 

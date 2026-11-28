@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@plugin "@tailwindcss/typography";
 
 /* Loai tru scripts/data de tranh Tailwind sinh CSS loi tu Markdown content */
 @source not "../../scripts/**";
@@ -376,16 +377,16 @@
   font-weight: 700;
 }
 
-/* Inline code - crisp 1px border */
+/* Inline code - nền xanh nhạt, chữ xanh đậm, bo nhỏ, font mono */
 .techblog-theme #article-content code:not(pre code) {
   font-family: ui-monospace, 'Cascadia Code', Menlo, monospace;
   font-size: 0.8125rem;
   font-weight: 500;
-  background: #f1f5f9;
-  color: #2563eb;
-  padding: 0.1em 0.45em;
+  background: #eff6ff;
+  color: #1d4ed8;
+  padding: 0.12em 0.45em;
   border-radius: 4px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #dbeafe;
 }
 .dark .techblog-theme #article-content code:not(pre code) {
   background: #1e293b;

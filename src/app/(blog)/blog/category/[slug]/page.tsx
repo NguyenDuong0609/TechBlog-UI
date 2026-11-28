@@ -5,7 +5,7 @@ import CategorySidebar from "@/components/layout/CategorySidebar";
 import Pagination from "@/components/common/Pagination";
 import CategoryFilters from "@/components/common/CategoryFilters";
 import { Article } from "@/types/article";
-import { postService } from "@/services/post.service";
+import { fetchNestCategoryBySlug, fetchNestPostsByCategory } from "@/lib/nestjs-posts";
 import { PageTransition } from "@/components/common/PageTransition";
 import {
     FileText,
@@ -125,8 +125,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
     const { format, topic } = resolvedSearchParams;
 
     let posts: Article[] = [];
+    let nestCategory = null;
     try {
-        posts = await postService.getPostsByCategory(slug);
+        [posts, nestCategory] = await Promise.all([
+            fetchNestPostsByCategory(slug),
+            fetchNestCategoryBySlug(slug),
+        ]);
     } catch (error) {
         console.error(`[CategoryPage] Error loading posts for ${slug}:`, error);
         posts = [];
@@ -163,10 +167,12 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
     const meta = categoryMeta[slug.toLowerCase()] ?? {
         ...defaultMeta,
-        label: slug.charAt(0).toUpperCase() + slug.slice(1),
+        label: nestCategory?.name || (slug.charAt(0).toUpperCase() + slug.slice(1)),
     };
-    const description = categoryDescriptions[slug.toLowerCase()]
-        ?? `Tổng hợp các bài viết, kiến thức và chia sẻ mới nhất về ${meta.label} từ cộng đồng công nghệ.`;
+    const description =
+        nestCategory?.description ||
+        categoryDescriptions[slug.toLowerCase()] ||
+        `Tổng hợp các bài viết, kiến thức và chia sẻ mới nhất về ${meta.label} từ cộng đồng công nghệ.`;
 
     const Icon = meta.icon;
 
