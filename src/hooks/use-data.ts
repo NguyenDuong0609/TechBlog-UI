@@ -19,6 +19,14 @@ export const usePost = (slug: string) => {
     });
 };
 
+export const useRelatedPosts = (slug: string, limit = 5) => {
+    return useQuery({
+        queryKey: ['related-posts', slug, limit],
+        queryFn: () => ApiClient.get<Article[]>(`/posts/${encodeURIComponent(slug)}/related?limit=${limit}`),
+        enabled: !!slug,
+    });
+};
+
 export const useCategoryPosts = (slug: string) => {
     return useQuery({
         queryKey: ['category-posts', slug],

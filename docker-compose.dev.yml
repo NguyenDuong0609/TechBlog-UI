@@ -10,6 +10,8 @@ services:
       - "3002:3002"
     environment:
       - NODE_ENV=development
+      - BLOG_DATA_SOURCE=${BLOG_DATA_SOURCE:-sqlite}
+      - NESTJS_API_URL=${NESTJS_API_URL:-}
     volumes:
       - .:/app
       # This volume is important to keep the container's node_modules separate from the host's

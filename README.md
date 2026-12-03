@@ -55,6 +55,22 @@ Xem [Hướng dẫn sử dụng website](docs/USER_GUIDE.md) để biết cách 
 
 Portfolio nằm ở `/`, còn Blog nằm ở `/blog`.
 
+### Chọn nguồn dữ liệu Blog
+
+FE mặc định dùng dữ liệu SQLite trong `prisma/dev.db`, không cần chạy NestJS API:
+
+```env
+BLOG_DATA_SOURCE=sqlite
+```
+
+Để lấy dữ liệu từ NestJS API, đổi sang:
+
+```env
+BLOG_DATA_SOURCE=nestjs
+```
+
+Nếu FE chạy trực tiếp trên máy, `NESTJS_API_URL` mặc định là `http://localhost:3000`. Nếu chạy FE trong Docker, mặc định là `http://host.docker.internal:3000`; có thể đặt `NESTJS_API_URL` để ghi đè. Khi chạy bằng Docker Compose, đặt các biến này trong `.env` cạnh file Compose. Sau khi đổi nguồn, khởi động lại FE; với Docker Compose, tạo lại container bằng `docker compose -f docker-compose.dev.yml up -d --force-recreate frontend-dev`.
+
 ### Cách 2: Chạy bằng Docker
 
 Dự án hỗ trợ tách biệt giữa môi trường phát triển (Development) và sản xuất (Production).

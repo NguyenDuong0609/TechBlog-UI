@@ -10,6 +10,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
+      - BLOG_DATA_SOURCE=${BLOG_DATA_SOURCE:-sqlite}
+      - NESTJS_API_URL=${NESTJS_API_URL:-}
     restart: always
     networks:
       - app-network

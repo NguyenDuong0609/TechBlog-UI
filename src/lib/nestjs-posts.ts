@@ -5,6 +5,7 @@ import { SeriesItem } from "@/components/series/SeriesCard";
 import { renderPost } from "./render-post";
 import type { TipTapDoc } from "./editor-extensions";
 import { normalizeSlug } from "./slug";
+import { BLOG_DATA_SOURCE } from "./blog-data-source";
 
 const IS_DOCKER = fs.existsSync("/.dockerenv");
 const NESTJS_API_URL =
@@ -247,6 +248,11 @@ export interface FetchNestPostsParams {
 export async function fetchNestPosts(
     params: FetchNestPostsParams = {}
 ): Promise<{ items: Article[]; count: number }> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalPosts } = await import("./local-blog-data");
+        return getLocalPosts(params);
+    }
+
     const qs = new URLSearchParams();
     if (params.offset !== undefined) qs.set("offset", String(params.offset));
     if (params.limit !== undefined) qs.set("limit", String(params.limit));
@@ -272,6 +278,11 @@ export async function fetchNestPosts(
 }
 
 export async function fetchNestPostBySlug(slug: string): Promise<Article | null> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalPostBySlug } = await import("./local-blog-data");
+        return getLocalPostBySlug(slug);
+    }
+
     const post = await fetchNestJson<NestPostResponse>(
         `/posts/${encodeURIComponent(slug)}`
     );
@@ -282,6 +293,11 @@ export async function fetchNestPostBySlug(slug: string): Promise<Article | null>
 export async function fetchNestCategories(
     limit = 50
 ): Promise<NestCategoryResponse[]> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalCategories } = await import("./local-blog-data");
+        return getLocalCategories(limit);
+    }
+
     const data = await fetchNestJson<{ items: NestCategoryResponse[]; count: number }>(
         `/categories?limit=${limit}`
     );
@@ -291,6 +307,11 @@ export async function fetchNestCategories(
 export async function fetchNestCategoryBySlug(
     slug: string
 ): Promise<NestCategoryResponse | null> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalCategoryBySlug } = await import("./local-blog-data");
+        return getLocalCategoryBySlug(slug);
+    }
+
     const direct = await fetchNestJson<NestCategoryResponse>(
         `/categories/${encodeURIComponent(slug)}`
     );
@@ -309,6 +330,11 @@ export async function fetchNestCategoryBySlug(
 }
 
 export async function fetchNestPostsByCategory(slug: string): Promise<Article[]> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalPostsByCategory } = await import("./local-blog-data");
+        return getLocalPostsByCategory(slug);
+    }
+
     const category = await fetchNestCategoryBySlug(slug);
     if (category) {
         const { items } = await fetchNestPosts({ categoryId: category.id, limit: 100 });
@@ -327,6 +353,11 @@ export async function fetchNestPostsByCategory(slug: string): Promise<Article[]>
 }
 
 export async function fetchNestPostsByTag(tagSlug: string): Promise<Article[]> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalPostsByTag } = await import("./local-blog-data");
+        return getLocalPostsByTag(tagSlug);
+    }
+
     const normalized = normalizeSlug(tagSlug);
     const { items } = await fetchNestPosts({ tag: normalized, limit: 100 });
     if (items.length > 0) return items;
@@ -337,9 +368,52 @@ export async function fetchNestPostsByTag(tagSlug: string): Promise<Article[]> {
     );
 }
 
+export interface NestAuthorPublicProfile {
+    id: string;
+    username: string;
+    first_name: string | null;
+    last_name: string | null;
+    fullName: string;
+    avatar: string | null;
+    bio: string | null;
+    headline: string | null;
+    socialLinks: Record<string, string> | null;
+    postCount: number;
+}
+
+export async function fetchNestAuthorProfile(
+    identifier: string,
+    offset = 0,
+    limit = 10
+): Promise<{ author: NestAuthorPublicProfile; posts: Article[]; count: number } | null> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalAuthorProfile } = await import("./local-blog-data");
+        return getLocalAuthorProfile(identifier, offset, limit);
+    }
+
+    try {
+        const res = await fetchNestJson<{
+            author: NestAuthorPublicProfile;
+            posts: { items: NestPostResponse[]; count: number };
+        }>(`/authors/${encodeURIComponent(identifier)}?offset=${offset}&limit=${limit}`);
+        if (!res || !res.author) return null;
+        return {
+            author: res.author,
+            posts: await Promise.all((res.posts?.items ?? []).map((p) => mapNestPostToArticle(p, false))),
+            count: res.posts?.count ?? 0,
+        };
+    } catch {
+        return null;
+    }
+}
+
 export async function fetchNestPostsByAuthor(
     usernameOrId: string
 ): Promise<Article[]> {
+    const profile = await fetchNestAuthorProfile(usernameOrId, 0, 50);
+    if (profile) {
+        return profile.posts;
+    }
     const { items } = await fetchNestPosts({ limit: 100 });
     const target = usernameOrId.toLowerCase();
     return items.filter(
@@ -349,9 +423,50 @@ export async function fetchNestPostsByAuthor(
     );
 }
 
+export async function fetchNestRelatedPosts(
+    slug: string,
+    limit = 5
+): Promise<Article[]> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalRelatedPosts } = await import("./local-blog-data");
+        return getLocalRelatedPosts(slug, limit);
+    }
+
+    try {
+        const items = await fetchNestJson<NestPostResponse[]>(
+            `/posts/${encodeURIComponent(slug)}/related?limit=${limit}`
+        );
+        if (!Array.isArray(items)) return [];
+        return await Promise.all(items.map((p) => mapNestPostToArticle(p, false)));
+    } catch {
+        return [];
+    }
+}
+
+export async function fetchNestPreviewByToken(
+    token: string
+): Promise<Article | null> {
+    if (BLOG_DATA_SOURCE === "sqlite") return null;
+
+    try {
+        const post = await fetchNestJson<NestPostResponse>(
+            `/posts/preview/${encodeURIComponent(token)}`
+        );
+        if (!post) return null;
+        return mapNestPostToArticle(post, true);
+    } catch {
+        return null;
+    }
+}
+
 export async function fetchNestPopularTags(
     limit = 10
 ): Promise<NestTagResponse[]> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalPopularTags } = await import("./local-blog-data");
+        return getLocalPopularTags(limit);
+    }
+
     const data = await fetchNestJson<NestTagResponse[]>(
         `/tags/popular?limit=${limit}`
     );
@@ -359,6 +474,11 @@ export async function fetchNestPopularTags(
 }
 
 export async function fetchNestSeries(limit = 50): Promise<SeriesItem[]> {
+    if (BLOG_DATA_SOURCE === "sqlite") {
+        const { getLocalSeries } = await import("./local-blog-data");
+        return getLocalSeries(limit);
+    }
+
     const data = await fetchNestJson<{ items: NestSeriesResponse[]; total: number }>(
         `/series?limit=${limit}`
     );

@@ -31,7 +31,7 @@ import {
     ChevronDown,
     List,
 } from "lucide-react";
-import { usePost, usePosts, useCategoryPosts, useAuthorPosts } from "@/hooks/use-data";
+import { usePost, usePosts, useCategoryPosts, useAuthorPosts, useRelatedPosts } from "@/hooks/use-data";
 import { Skeleton } from "@/components/ui/skeleton";
 import { normalizeSlug } from "@/lib/slug";
 import { motion, AnimatePresence } from "framer-motion";
@@ -53,6 +53,7 @@ export default function PostPageClient({ slug, initialArticle }: PostPageClientP
     // Hooks must be at top level
     const categorySlug = article?.tags?.[0] ? normalizeSlug(article.tags[0]) : '';
     const categoryQuery = useCategoryPosts(categorySlug);
+    const relatedQuery = useRelatedPosts(article?.slug || '', 5);
     const allPostsQuery = usePosts();
     const authorQuery = useAuthorPosts(article?.author?.username || '');
 
@@ -354,7 +355,7 @@ export default function PostPageClient({ slug, initialArticle }: PostPageClientP
                     <div id="comments-section" className="border-t border-[#E2E8F0] dark:border-[#1E293B] mt-4">
                         <div className="container mx-auto px-4 sm:px-6 max-w-[1400px] py-12 sm:py-16 space-y-14">
                             <AuthorBox author={post.author} />
-                            <RelatedArticlesRow articles={categoryQuery.data || []} />
+                            <RelatedArticlesRow articles={relatedQuery.data?.length ? relatedQuery.data : (categoryQuery.data || [])} />
                             <AuthorArticlesRow authorName={post.author.name} articles={authorQuery.data || []} />
                         </div>
                     </div>
